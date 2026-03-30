@@ -1,0 +1,48 @@
+{
+  "name": "codesense-ai",
+  "displayName": "CodeSense AI",
+  "description": "AST-powered code analysis and AI-driven code review inside VS Code.",
+  "version": "0.1.0",
+  "publisher": "codesense",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Linters", "Other"],
+  "activationEvents": [],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "codesense.analyzeFile",
+        "title": "CodeSense: Analyze Current File"
+      }
+    ],
+    "configuration": {
+      "title": "CodeSense AI",
+      "properties": {
+        "codesense.apiUrl": {
+          "type": "string",
+          "default": "http://localhost:5000/api/v1",
+          "description": "CodeSense API base URL"
+        },
+        "codesense.apiToken": {
+          "type": "string",
+          "default": "",
+          "description": "JWT token for CodeSense API authentication"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  },
+  "dependencies": {
+    "axios": "^1.7.0"
+  }
+}

@@ -1,0 +1,68 @@
+name: CodeSense AI — PR Analysis
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  codesense-analyze:
+    name: CodeSense Analysis
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install CodeSense CLI
+        working-directory: cli
+        run: npm install
+
+      - name: Run Analysis
+        working-directory: cli
+        run: |
+          npx ts-node src/index.ts analyze ../ --ext ts,js,tsx,jsx --json > /tmp/codesense-results.json
+          echo "Analysis complete"
+
+      - name: Post Results as PR Comment
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const results = JSON.parse(fs.readFileSync('/tmp/codesense-results.json', 'utf8'));
+
+            let totalFunctions = 0, totalLoops = 0, maxComplexity = 0, totalDuplicates = 0;
+
+            for (const r of results) {
+              totalFunctions += r.functions;
+              totalLoops += r.loops;
+              maxComplexity = Math.max(maxComplexity, r.maxComplexity);
+              totalDuplicates += r.duplicateBlocks;
+            }
+
+            const body = `## CodeSense AI Analysis Report
+
+            | Metric | Value |
+            |--------|-------|
+            | Files Scanned | ${results.length} |
+            | Total Functions | ${totalFunctions} |
+            | Total Loops | ${totalLoops} |
+            | Max Complexity | ${maxComplexity} |
+            | Duplicate Blocks | ${totalDuplicates} |
+
+            ${maxComplexity > 15 ? '> **Warning**: High complexity detected. Consider refactoring.' : '> Code quality looks good.'}
+
+            *Powered by CodeSense AI*`;
+
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body
+            });

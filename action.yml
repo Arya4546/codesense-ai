@@ -1,0 +1,44 @@
+name: 'CodeSense AI Analyze'
+description: 'Run CodeSense AI code analysis on your repository and post results as a PR comment.'
+author: 'CodeSense AI'
+
+inputs:
+  api-url:
+    description: 'CodeSense API base URL (optional, for remote analysis)'
+    required: false
+    default: ''
+  api-token:
+    description: 'CodeSense API JWT token (optional, for remote analysis)'
+    required: false
+    default: ''
+  extensions:
+    description: 'Comma-separated file extensions to analyze'
+    required: false
+    default: 'ts,js,tsx,jsx'
+  path:
+    description: 'Path to analyze'
+    required: false
+    default: '.'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+
+    - name: Install CLI Dependencies
+      shell: bash
+      working-directory: ${{ github.action_path }}/cli
+      run: npm install
+
+    - name: Run CodeSense Analysis
+      shell: bash
+      working-directory: ${{ github.action_path }}/cli
+      run: |
+        npx ts-node src/index.ts analyze ${{ inputs.path }} --ext ${{ inputs.extensions }} --json > /tmp/codesense-output.json
+
+branding:
+  icon: 'search'
+  color: 'blue'
